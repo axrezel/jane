@@ -33,11 +33,11 @@
   }
   canvas{position:fixed;inset:0;display:block;z-index:1;}
   /* stage */
-  #stage{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;}
+  #stage{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 28px 270px;}
 
   /* ---------- Bouquet ---------- */
   #bouquet{
-    position:relative;width:min(78vw,330px);height:min(78vw,330px);
+    position:relative;width:min(68vw,290px);height:min(68vw,290px);
     opacity:0;transform:scale(.6);
     transition:opacity 1.4s ease, transform 1.6s cubic-bezier(.2,.8,.25,1);
     filter:drop-shadow(0 18px 30px rgba(0,0,0,.5));
@@ -52,10 +52,10 @@
   /* name */
   #name{
     font-family:'Great Vibes',cursive;
-    font-size:clamp(46px,16vw,96px);
+    font-size:clamp(38px,12vw,74px);
     line-height:.9;color:#fff;
     text-shadow:0 0 18px rgba(255,120,174,.75),0 2px 10px rgba(0,0,0,.4);
-    margin-top:6px;opacity:0;transform:translateY(14px);
+    margin-top:2px;opacity:0;transform:translateY(14px);
     transition:opacity 1s ease .2s,transform 1s ease .2s;
   }
   #name.show{opacity:1;transform:translateY(0);}
