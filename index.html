@@ -58,7 +58,7 @@
   .blabel{font-family:'Fraunces',serif;font-style:italic;color:var(--pink-deep);font-size:19px;margin-top:16px;min-height:1.4em;}
   #sound{position:fixed;top:14px;right:14px;z-index:20;width:46px;height:46px;border-radius:50%;border:1px solid rgba(200,90,134,.35);background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--pink-deep);font-size:20px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px rgba(200,90,134,.25);}
   #sound.show{display:flex;}
-  #ytwrap{position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;}
+  #ytwrap{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1;}
   .closing .name{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(26px,8.5vw,44px);color:var(--sage-deep);margin-top:8px;}
 </style>
 </head>
@@ -84,6 +84,7 @@
 
   <section><div class="card"><div class="np"><div class="disc"></div>
     <div><div class="t">Jangan Cintai Aku Apa Adanya</div><div class="a">Tulus · lagu yang kamu suka</div></div></div>
+    <a id="ytlink" href="https://www.youtube.com/watch?v=5L1RVCtL1D0" target="_blank" rel="noopener" style="display:none;margin-top:12px;font-weight:700;color:#c85a86;text-decoration:none;font-size:15px">▶ Putar lagunya di YouTube</a>
     <p class="soft" style="margin-top:14px">Aku setel lagu kesukaanmu — biar pas kamu lelah, setidaknya ada yang terasa familiar dan menenangkan.</p></div></section>
 
   <section><div class="card"><div class="ico"><svg viewBox="0 0 56 56" fill="none">
@@ -209,16 +210,33 @@ document.querySelectorAll('.card').forEach(c=>io.observe(c));
 const blabel=document.getElementById('blabel');
 function cyc(){[[0,'tarik napas…'],[3800,'tahan sebentar…'],[6200,'hembuskan pelan…'],[9000,'…']].forEach(([t,x])=>setTimeout(()=>blabel.textContent=x,t));}cyc();setInterval(cyc,11000);
 
-/* music */
-let yt=null,ready=false,want=false,muted=false;
+/* music: muted autoplay on load, unmute on the Mulai tap (reliable on mobile) */
+const CHORUS_START=54; // detik mulai reff Tulus — bisa digeser
+let yt=null,ready=false,want=false,muted=true,unmuted=false;
 const soundBtn=document.getElementById('sound');
-(function(){var t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t);})();
-window.onYouTubeIframeAPIReady=function(){yt=new YT.Player('yt',{height:'1',width:'1',videoId:'5L1RVCtL1D0',
-  playerVars:{autoplay:0,controls:0,disablekb:1,playsinline:1,rel:0,modestbranding:1},
-  events:{onReady:function(){ready=true;if(want)play();},onStateChange:function(e){if(e.data===YT.PlayerState.ENDED){try{yt.seekTo(0);yt.playVideo();}catch(_){}}}}});};
-function play(){if(!ready){want=true;return;}try{yt.unMute();yt.setVolume(100);yt.playVideo();muted=false;soundBtn.textContent='🔊';soundBtn.classList.add('show');}catch(e){}}
+const ytlink=document.getElementById('ytlink');
+function fail(){ if(ytlink) ytlink.style.display='inline-block'; }
+(function(){var t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.onerror=fail;document.head.appendChild(t);})();
+window.onYouTubeIframeAPIReady=function(){
+  yt=new YT.Player('yt',{height:'2',width:'2',videoId:'5L1RVCtL1D0',
+    playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,playsinline:1,rel:0,modestbranding:1,loop:1,playlist:'5L1RVCtL1D0'},
+    events:{
+      onReady:function(e){ready=true; try{e.target.mute();e.target.playVideo();}catch(_){} ; if(want)unmutePlay();},
+      onError:fail,
+      onStateChange:function(e){ if(e.data===YT.PlayerState.ENDED){try{yt.seekTo(CHORUS_START);yt.playVideo();}catch(_){}} }
+    }});
+};
+function unmutePlay(){
+  if(!ready){want=true;return;}
+  try{ yt.unMute(); yt.setVolume(100);
+    if(!unmuted){ yt.seekTo(CHORUS_START); unmuted=true; }
+    yt.playVideo(); muted=false; soundBtn.textContent='🔊'; soundBtn.classList.add('show');
+  }catch(e){}
+}
 soundBtn.addEventListener('click',function(){if(!yt)return;if(muted){yt.unMute();yt.setVolume(100);muted=false;soundBtn.textContent='🔊';}else{yt.mute();muted=true;soundBtn.textContent='🔇';}});
-document.getElementById('start').addEventListener('click',function(){play();soundBtn.classList.add('show');const s=document.querySelectorAll('section');if(s[1])s[1].scrollIntoView({behavior:'smooth'});});
+document.getElementById('start').addEventListener('click',function(){unmutePlay();soundBtn.classList.add('show');const s=document.querySelectorAll('section');if(s[1])s[1].scrollIntoView({behavior:'smooth'});});
+/* also unmute on first scroll/tap as a safety net if autoplay needed a gesture */
+function safety(){ if(want||unmuted) return; } 
 </script>
 </body>
 </html>
