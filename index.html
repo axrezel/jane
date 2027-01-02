@@ -253,6 +253,8 @@ const S=[
 {c:NIGHT,r:1.6,f:1,t:'*bukan aku*|yang kau tunggu',a:()=>boyBack()+zig([[70,400],[536,360],[540,560,.7]])},
 {c:BLACK,r:.7,end:1,last:1,t:'tapi aku|*tetap* memilihmu'}
 ];
+/* durasi tiap adegan (ms), diselaraskan dengan onset lirik lagu mulai 66.9s */
+const DUR=[0,5270,2570,2790,10470,6160,5060,5870,6480,5570,5030,5250,14000];
 const html=s=>{
   let i=0;
   const t=s.cover?`<h1>Bukan aku yang kamu tunggu</h1><p>Kisah pendek tentang sebuah payung kuning, perempuan yang menunggu pacarnya, dan laki-laki yang menemaninya menunggu.</p><button class="go" id="go">Mulai cerita</button>`
@@ -261,7 +263,7 @@ const html=s=>{
   return(s.a?`<div class="art"><svg viewBox="0 0 600 720" preserveAspectRatio="xMidY${s.top?'Min':'Max'} meet" aria-hidden="true">${s.a()}</svg></div>`:'')+`<div class="t">${t}</div>`;
 };
 /* ---------- pemutar ---------- */
-const LAGU='MdcoTp-vnBE', MULAI_LAGU=48; /* id video YouTube, dan detik mulai lagunya */
+const LAGU='MdcoTp-vnBE', MULAI_LAGU=66.9; /* id video YouTube, dan detik mulai lagunya */
 let yt=null,siap=false,song=false,wantSong=false,ytFail=false;
 let cur=-1,el=0,playing=false,last=0,dur=7e3,rain=0;
 const stage=$('stage'),bar=$('bar');
@@ -273,7 +275,7 @@ const show=i=>{
   i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;
   cur=i;el=0;const s=S[i],d=document.createElement('section');
   d.className='s'+(s.f?' flip':'')+(s.top?' top':'')+(s.cover?' cover':'')+(s.end?' end':'');
-  d.innerHTML=html(s);dur=3750;
+  d.innerHTML=html(s);dur=DUR[i]||3750;
   for(const o of stage.children){o.classList.remove('on');o.inert=true;setTimeout(()=>o.remove(),950)}
   stage.append(d);d.offsetWidth;d.classList.add('on');
   stage.style.backgroundColor=s.c;
@@ -313,7 +315,7 @@ const loop=t=>{
 const toggle=p=>{audio();if(song)p?yt.playVideo():yt.pauseVideo();if(!song||!p)setPlay(p)};
 const playYT=()=>{if(!yt||!siap||ytFail)return;song=true;$('yt').classList.add('on');try{yt.unMute();yt.setVolume(100);yt.seekTo(MULAI_LAGU,true);yt.playVideo();if(mg&&ac)mg.gain.setTargetAtTime(0,ac.currentTime,.15)}catch(e){}};
 const gagal=()=>{ytFail=true;song=false;$('yt').classList.remove('on');if(mg&&ac)mg.gain.setTargetAtTime(.8,ac.currentTime,.1);if(cur>0){audio();setPlay(true)}};
-window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{width:200,height:200,videoId:LAGU,playerVars:{playsinline:1,rel:0,mute:1,autoplay:1,start:MULAI_LAGU},events:{
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{width:200,height:200,videoId:LAGU,playerVars:{playsinline:1,rel:0,mute:1,autoplay:1,start:Math.floor(MULAI_LAGU)},events:{
   onReady:()=>{siap=true;try{yt.mute();yt.playVideo()}catch(e){}if(wantSong)playYT()},onError:gagal,
   onStateChange:e=>{if(!song)return;if(e.data===1)setPlay(true);else if(e.data===2)setPlay(false)}}})};
 if(location.protocol.startsWith('http')){const k=document.createElement('script');k.src='https://www.youtube.com/iframe_api';document.head.append(k)}
