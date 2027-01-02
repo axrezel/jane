@@ -53,9 +53,8 @@ button:focus-visible{outline:3px solid #ffee70;outline-offset:3px}
 #ctl{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;background:#1c2f3bdd;border-radius:30px;padding:3px 10px}
 #ctl svg{width:22px;height:22px;fill:#fff;display:block;margin:auto}
 /* pemutar YouTube: ukuran minimum resminya 200 x 200 dan harus tetap terlihat */
-#yt{position:fixed;right:20px;bottom:20px;width:200px;height:200px;border-radius:14px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s}
-#yt.on{opacity:1;pointer-events:auto}#yt.kiri{right:auto;left:20px}#yt iframe{width:100%;height:100%;border:0;display:block}
-@media(max-aspect-ratio:1/1){#yt,#yt.kiri{left:auto;right:16px;bottom:auto;top:max(178px,25%)}}
+#yt{position:fixed;left:-9999px;top:0;width:200px;height:200px;border:0;overflow:hidden;opacity:0;pointer-events:none}
+#yt.on{opacity:0;pointer-events:none}#yt iframe{width:100%;height:100%;border:0;display:block}
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){
 .s,.flip{grid-template-columns:minmax(0,1fr);grid-template-rows:36% 64%}
@@ -262,7 +261,7 @@ const html=s=>{
   return(s.a?`<div class="art"><svg viewBox="0 0 600 720" preserveAspectRatio="xMidY${s.top?'Min':'Max'} meet" aria-hidden="true">${s.a()}</svg></div>`:'')+`<div class="t">${t}</div>`;
 };
 /* ---------- pemutar ---------- */
-const LAGU='MdcoTp-vnBE', MULAI_LAGU=0; /* id video YouTube, dan detik mulai lagunya */
+const LAGU='MdcoTp-vnBE', MULAI_LAGU=48; /* id video YouTube, dan detik mulai lagunya */
 let yt=null,siap=false,song=false,wantSong=false,ytFail=false;
 let cur=-1,el=0,playing=false,last=0,dur=7e3,rain=0;
 const stage=$('stage'),bar=$('bar');
