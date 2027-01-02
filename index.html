@@ -263,7 +263,7 @@ const html=s=>{
 };
 /* ---------- pemutar ---------- */
 const LAGU='MdcoTp-vnBE', MULAI_LAGU=0; /* id video YouTube, dan detik mulai lagunya */
-let yt=null,siap=false,song=false;
+let yt=null,siap=false,song=false,wantSong=false,ytFail=false;
 let cur=-1,el=0,playing=false,last=0,dur=7e3,rain=0;
 const stage=$('stage'),bar=$('bar');
 bar.innerHTML=S.slice(1).map(()=>'<i></i>').join('');
@@ -312,12 +312,13 @@ const loop=t=>{
   requestAnimationFrame(loop)};
 /* Lagu lewat pemutar resmi YouTube. Kalau tidak bisa dimuat, dipakai melodi kotak musik. */
 const toggle=p=>{audio();if(song)p?yt.playVideo():yt.pauseVideo();if(!song||!p)setPlay(p)};
-const gagal=()=>{siap=false;$('yt').classList.remove('on');if(song){song=false;if(cur>0){audio();setPlay(true)}}};
-window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{width:200,height:200,videoId:LAGU,playerVars:{playsinline:1,rel:0,start:MULAI_LAGU},events:{
-  onReady:()=>{siap=true},onError:gagal,
+const playYT=()=>{if(!yt||!siap||ytFail)return;song=true;$('yt').classList.add('on');try{yt.unMute();yt.setVolume(100);yt.seekTo(MULAI_LAGU,true);yt.playVideo();if(mg&&ac)mg.gain.setTargetAtTime(0,ac.currentTime,.15)}catch(e){}};
+const gagal=()=>{ytFail=true;song=false;$('yt').classList.remove('on');if(mg&&ac)mg.gain.setTargetAtTime(.8,ac.currentTime,.1);if(cur>0){audio();setPlay(true)}};
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{width:200,height:200,videoId:LAGU,playerVars:{playsinline:1,rel:0,mute:1,autoplay:1,start:MULAI_LAGU},events:{
+  onReady:()=>{siap=true;try{yt.mute();yt.playVideo()}catch(e){}if(wantSong)playYT()},onError:gagal,
   onStateChange:e=>{if(!song)return;if(e.data===1)setPlay(true);else if(e.data===2)setPlay(false)}}})};
 if(location.protocol.startsWith('http')){const k=document.createElement('script');k.src='https://www.youtube.com/iframe_api';document.head.append(k)}
-const start=()=>{audio();step=0;show(1);if(siap){song=true;$('yt').classList.add('on');yt.seekTo(MULAI_LAGU,true);yt.playVideo()}else setPlay(true)};
+const start=()=>{audio();step=0;show(1);wantSong=true;if(siap&&!ytFail)playYT();else setPlay(true)};
 stage.addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.id=='go'?start():show(0);return}
   if(cur&&!S[cur].last)show(Math.max(1,cur+(e.clientX<innerWidth/3?-1:1)))});
 $('prev').onclick=()=>show(Math.max(1,cur-1));$('next').onclick=()=>show(cur+1);
